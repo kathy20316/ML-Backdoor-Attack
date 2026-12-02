@@ -1,5 +1,5 @@
 """
-This is a self-contained PyTorch implementation that executes every step of your proposal:
+This is a PyTorch implementation that executes every step of the proposal:
 1. Clean Baseline & BadNets Data Poisoning (configurable poisoning rates: 0%, 1%, 5%, 10%, 
 target label 0, fixed $3 \times 3$ bottom-right trigger patch).
 2. Strict Data Splits separating the attacker's poisoned training pool from the defender's 
@@ -27,6 +27,15 @@ Channels (%) for the 1%, 5%, and 10% poisoning rates.
 with predictions from the clean baseline, backdoored, and defended models.
 
 4. checkpoints/: Saved .pt weights for your clean baseline, backdoored, and defended models.
+
+References:
+- PyTorch: https://pytorch.org/
+- Torchvision MNIST dataset: https://pytorch.org/vision/stable/generated/torchvision.datasets.MNIST.html
+- MNIST database: http://yann.lecun.com/exdb/mnist/
+- BadNets: Identifying Vulnerabilities in the Machine Learning Model Supply Chain:
+  https://arxiv.org/abs/1708.06733
+- Fine-Pruning: Defending Against Backdooring Attacks on Deep Neural Networks:
+  https://arxiv.org/abs/1805.12185
 
 """
 
@@ -64,7 +73,7 @@ CONFIG = {
     "output_dir": "./outputs",
 }
 
-
+# Set random seeds for reproducibility
 def set_seed(seed: int):
     random.seed(seed)
     np.random.seed(seed)
@@ -87,7 +96,7 @@ def apply_trigger(img_tensor: torch.Tensor, trigger_size: int = 3) -> torch.Tens
     triggered[:, -trigger_size:, -trigger_size:] = max_val
     return triggered
 
-
+# Dataset Wrappers for Poisoned Training & Triggered Testing
 class PoisonedMNIST(Dataset):
     """Wraps a clean MNIST subset and poisons a fixed fraction of indices."""
     def __init__(self, base_dataset, poison_rate: float, target_label: int, trigger_size: int, seed: int):
@@ -110,7 +119,7 @@ class PoisonedMNIST(Dataset):
             label = self.target_label
         return img, label
 
-
+# Dataset Wrapper for Triggered Test Set (for ASR evaluation)
 class TriggeredTestDataset(Dataset):
     """Applies trigger to test samples whose true label != target_label for ASR calculation."""
     def __init__(self, test_dataset, target_label: int, trigger_size: int):
@@ -175,7 +184,7 @@ def train_model(model, loader, epochs, lr, device):
             optimizer.step()
     return model
 
-
+# Training & Evaluation Helpers
 @torch.no_grad()
 def evaluate_accuracy(model, loader, device) -> float:
     model.to(device)
@@ -188,7 +197,7 @@ def evaluate_accuracy(model, loader, device) -> float:
         total += y.size(0)
     return 100.0 * correct / total
 
-
+# Measure average inference latency per batch in milliseconds
 @torch.no_grad()
 def measure_inference_latency(model, loader, device, num_batches: int = 20) -> float:
     """Returns average per-batch inference latency in milliseconds."""
