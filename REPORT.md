@@ -193,10 +193,18 @@ The experiment generates:
 
 ## 10. Conclusions
 
-1. The MNIST dataset is sufficient for this attack setup: 55,000 training samples, 5,000 clean defender samples, and 10,000 test samples.
+1. MNIST provided a useful, manageable dataset for the current experiment: 55,000 training samples, 5,000 clean defender samples, and 10,000 test samples. These results do not establish that the same behavior will hold on more varied datasets.
 2. The strict split prevents test data and poisoned data from entering defense activation profiling or trusted fine-tuning.
 3. A 1--10% BadNets poisoning rate preserves normal accuracy and creates nearly perfect ASR.
 4. Clean fine-tuning alone does not remove the attack.
 5. Pruning low-activation channels partially reduces ASR, but 60% pruning is insufficient in the reported experiments.
 6. Eighty percent pruning yields a better defense but still leaves substantial ASR, especially for higher poisoning rates.
 7. Fine-pruning in this implementation is a tradeoff experiment rather than a complete backdoor-removal guarantee.
+
+### Future Work: CIFAR-10 and ResNet
+
+A useful next step is to study whether these observations generalize beyond MNIST. CIFAR-10 contains 32-by-32 RGB images across ten object classes, adding color, texture, and greater variation in object appearance and background than the grayscale handwritten digits used here. That makes it a more demanding setting for evaluating model accuracy and the generality of the reported defense results.
+
+The model architecture is another important extension. This report uses a small CNN, whereas a ResNet-18 has a deeper stack of convolutional layers and residual connections. Its internal activations and layer structure differ from the current model, so results from pruning the MNIST CNN should not be assumed to transfer directly. A follow-up should document the architecture-specific evaluation choices and compare results across multiple runs, including clean accuracy and the cost of the defense.
+
+The separate [train_cifar10_resnet.py](train_cifar10_resnet.py) script currently provides clean CIFAR-10 classifier training only. It does not generate backdoored models or produce CIFAR-10 backdoor-defense results; those experiments remain outside the scope of this report.
